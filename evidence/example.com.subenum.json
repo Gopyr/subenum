@@ -1,0 +1,15 @@
+{
+  "timestamp": "2026-08-31 14:33:37 WIB",
+  "domain": "example.com",
+  "total_tested": 10,
+  "alive_count": 1,
+  "results": [
+    {
+      "subdomain": "www.example.com",
+      "status": 200,
+      "title": "Example Domain",
+      "tech": "cloudflare, cloudflare",
+      "url": "https://www.example.com"
+    }
+  ]
+}
