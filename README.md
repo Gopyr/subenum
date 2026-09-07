@@ -12,10 +12,10 @@ python3 subenum.py <domain> [--wordlist words.txt] [--timeout 10] [--output out.
 ```
 
 ## Parameter
-- `domain` — domain target, misal `example.com`
-- `--wordlist` — path wordlist (opsional)
-- `--timeout` — timeout request dalam detik (default: 10)
-- `--output` — file JSON output
+- `domain`: domain target, misal `example.com`
+- `--wordlist`: path wordlist (opsional)
+- `--timeout`: timeout request dalam detik (default: 10)
+- `--output`: file JSON output
 
 ## Preview output
 ```json
