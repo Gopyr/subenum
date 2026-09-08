@@ -1,30 +1,28 @@
 #!/usr/bin/env python3
 """
 SubEnum — Subdomain enumerator + HTTP probe.
-Usage:
-    python3 subenum.py <domain> [--wordlist words.txt] [--timeout 10] [--output out.json]
-
-Output:
-    - JSON with alive subdomains, status code, title, tech hints
-    - Saves to --output if provided
+By Gopyr
 """
-import argparse, json, socket, sys
-from urllib.parse import urlparse
+import argparse, json, sys, os
+import urllib3
+urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 import requests
 from datetime import datetime, timezone, timedelta
 
-DEFAULT_TIMEOUT = 10
-DEFAULT_WORDLIST = "words.txt"
+DEFAULT_TIMEOUT = 5
+DEFAULT_WORDS = ['www', 'api', 'mail', 'admin', 'dev', 'test', 'staging', 'app', 'portal', 'blog', 'dashboard', 'auth']
+
+LOGO = """
+ _______       _______                 
+|     .?|.--.--|    ___|.--.--..---.-.
+|   --._||  |  |    ___||  |  ||  _  |
+|_____|  |___  |___|    |___  ||___._|
+         |_____|         |_____|       
+By Gopyr
+"""
 
 def now_wib():
     return datetime.now(timezone(timedelta(hours=7))).strftime('%Y-%m-%d %H:%M:%S WIB')
-
-def load_wordlist(path):
-    try:
-        with open(path, 'r') as f:
-            return [line.strip() for line in f if line.strip() and not line.startswith('#')]
-    except FileNotFoundError:
-        return []
 
 def probe(subdomain, timeout=DEFAULT_TIMEOUT):
     urls = [f"https://{subdomain}", f"http://{subdomain}"]
@@ -62,19 +60,14 @@ def guess_tech(headers):
         tech.append('cloudflare')
     return ', '.join(tech) if tech else 'unknown'
 
-def enumerate(domain, wordlist_path=None, timeout=DEFAULT_TIMEOUT):
-    if wordlist_path is None:
-        wordlist_path = DEFAULT_WORDLIST
-    
-    words = load_wordlist(wordlist_path)
-    if not words:
-        words = ['www', 'api', 'mail', 'admin', 'dev', 'test', 'staging', 'app', 'portal', 'blog']
-    
+def enumerate_domain(domain, words, timeout):
     results = []
+    print(f"\n[+] Memulai enumerasi untuk: {domain} ({len(words)} wordlist)")
     for word in words:
         sub = f"{word}.{domain}"
         info = probe(sub, timeout)
         if info:
+            print(f"  [ALIVE] {info['url']} [{info['status']}] - {info['title']} ({info['tech']})")
             results.append({
                 'subdomain': sub,
                 'status': info['status'],
@@ -82,6 +75,8 @@ def enumerate(domain, wordlist_path=None, timeout=DEFAULT_TIMEOUT):
                 'tech': info['tech'],
                 'url': info['url'],
             })
+        else:
+            print(f"  [DEAD]  {sub}")
     
     return {
         'timestamp': now_wib(),
@@ -91,17 +86,48 @@ def enumerate(domain, wordlist_path=None, timeout=DEFAULT_TIMEOUT):
         'results': results,
     }
 
+def interactive_menu():
+    os.system('cls' if os.name == 'nt' else 'clear')
+    print(LOGO)
+    print("SubEnum Interactive Mode\n")
+    domain = input("Masukkan Domain Target (contoh: example.com): ").strip()
+    if not domain:
+        print("Domain tidak boleh kosong.")
+        sys.exit(1)
+    
+    out = input("Simpan output JSON (default: result.json): ").strip() or "result.json"
+    
+    report = enumerate_domain(domain, DEFAULT_WORDS, DEFAULT_TIMEOUT)
+    with open(out, 'w') as f:
+        json.dump(report, f, indent=2)
+    print(f"\n[+] Selesai! Ditemukan {report['alive_count']} subdomain aktif.")
+    print(f"[+] Laporan disimpan ke {out}")
+
 def main():
-    parser = argparse.ArgumentParser(description='Subdomain enumerator + HTTP probe')
-    parser.add_argument('domain', help='Target domain (contoh: example.com)')
+    if len(sys.argv) == 1:
+        interactive_menu()
+        return
+
+    parser = argparse.ArgumentParser(description='SubEnum — Subdomain enumerator + HTTP probe By Gopyr')
+    parser.add_argument('domain', nargs='?', help='Target domain')
     parser.add_argument('--wordlist', help='Path ke wordlist', default=None)
     parser.add_argument('--timeout', type=int, default=DEFAULT_TIMEOUT)
-    parser.add_argument('--output', help='Output JSON file', default=None)
+    parser.add_argument('--output', help='Output JSON file', default='result.json')
     args = parser.parse_args()
 
-    report = enumerate(args.domain, args.wordlist, args.timeout)
-    
-    print(json.dumps(report, indent=2))
+    if not args.domain:
+        interactive_menu()
+        return
+
+    words = DEFAULT_WORDS
+    if args.wordlist:
+        try:
+            with open(args.wordlist, 'r') as wf:
+                words = [l.strip() for l in wf if l.strip() and not l.startswith('#')]
+        except Exception as e:
+            print(f"[-] Gagal membaca wordlist: {e}")
+
+    report = enumerate_domain(args.domain, words, args.timeout)
     
     if args.output:
         with open(args.output, 'w') as f:

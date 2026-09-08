@@ -1,37 +1,42 @@
 # SubEnum
-Subdomain enumerator + HTTP probe.
 
-## Tujuan
-- Enumerasi subdomain dari wordlist kecil
-- Probe HTTP/HTTPS untuk hasil yang hidup
-- Kumpulkan status code, title, dan tech hint
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Python 3.8+](https://img.shields.io/badge/Python-3.8%2B-blue.svg)](https://www.python.org/)
 
-## Cara pakai
+SubEnum adalah tool enumerasi subdomain dan HTTP probe cepat berbasis Python. Tool ini secara otomatis memindai subdomain aktif, mengecek respons HTTP/HTTPS, mengekstrak judul halaman HTML, serta mendeteksi teknologi web (*fingerprinting*) yang digunakan.
+
+![SubEnum Terminal Preview](assets/subenum-preview.svg)
+
+---
+
+## Fitur Utama
+
+- **Menu Interaktif**: Cukup jalankan `python3 subenum.py` tanpa argumen untuk menggunakan mode interaktif.
+- **Auto HTTP Probe**: Menguji koneksi HTTP & HTTPS secara otomatis.
+- **Tech & Title Fingerprinting**: Mengekstrak judul halaman web dan informasi header server (Cloudflare, Nginx, Apache, dsb.).
+- **Laporan JSON**: Menyimpan seluruh hasil pemindaian secara terstruktur untuk analisis lanjutan.
+
+---
+
+## Cara Penggunaan
+
+### Mode Interaktif
 ```bash
-python3 subenum.py <domain> [--wordlist words.txt] [--timeout 10] [--output out.json]
+python3 subenum.py
 ```
 
-## Parameter
-- `domain`: domain target, misal `example.com`
-- `--wordlist`: path wordlist (opsional)
-- `--timeout`: timeout request dalam detik (default: 10)
-- `--output`: file JSON output
-
-## Preview output
-```json
-{
-  "timestamp": "2026-08-31 14:33:37 WIB",
-  "domain": "example.com",
-  "total_tested": 10,
-  "alive_count": 1,
-  "results": [
-    {
-      "subdomain": "www.example.com",
-      "status": 200,
-      "title": "Example Domain",
-      "tech": "cloudflare, cloudflare",
-      "url": "https://www.example.com"
-    }
-  ]
-}
+### Mode Command Line
+```bash
+python3 subenum.py example.com --output result.json
 ```
+
+Dengan wordlist kustom:
+```bash
+python3 subenum.py example.com --wordlist words.txt --output result.json
+```
+
+---
+
+## Lisensi
+
+[MIT License](LICENSE) - Bebas digunakan dan dikembangkan oleh komunitas.
