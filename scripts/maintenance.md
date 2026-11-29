@@ -1,0 +1,1 @@
+- 2026-11-30 fix: handle empty response from upstream
